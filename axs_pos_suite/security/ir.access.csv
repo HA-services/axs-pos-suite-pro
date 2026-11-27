@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_pos_coupon_user,axs.pos.coupon user,axs.pos.coupon,point_of_sale.group_pos_user,r,
+access_pos_coupon_manager,axs.pos.coupon manager,axs.pos.coupon,point_of_sale.group_pos_manager,crud,
+access_pos_coupon_use_user,axs.pos.coupon.use user,axs.pos.coupon.use,point_of_sale.group_pos_user,r,
+access_pos_coupon_use_manager,axs.pos.coupon.use manager,axs.pos.coupon.use,point_of_sale.group_pos_manager,crud,
+access_pos_coupon_generate,axs.pos.coupon.generate manager,axs.pos.coupon.generate,point_of_sale.group_pos_manager,crud,
+rule_pos_coupon_company,POS gift coupons: allowed companies,axs.pos.coupon,,crud,"[('company_id', 'in', company_ids)]"
+rule_pos_coupon_use_company,POS gift coupon uses: allowed companies,axs.pos.coupon.use,,crud,"[('company_id', 'in', company_ids)]"

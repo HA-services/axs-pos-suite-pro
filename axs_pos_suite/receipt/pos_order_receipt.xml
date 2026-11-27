@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo 20: receipts are printed from this server template, in the point of sale and from the back end -->
+    <template id="pos_order_receipt_axs" inherit_id="point_of_sale.pos_order_receipt">
+        <xpath expr="//div[@name='before-footer']" position="before">
+            <t t-set="axs" t-value="extra_data.get('axs') or {}"/>
+            <table class="w-100 text-large axs-receipt-coupons" t-if="axs.get('coupons')">
+                <tbody>
+                    <tr>
+                        <td class="text-start w-70">Coupon:</td>
+                        <td class="text-end w-30 font-monospace" t-out="axs.get('coupons')"/>
+                    </tr>
+                </tbody>
+            </table>
+            <table class="w-100 text-large axs-receipt-savings" t-if="axs.get('savings')">
+                <tbody>
+                    <tr class="text-bold">
+                        <td class="text-start w-70">You saved:</td>
+                        <td class="text-end w-30 font-monospace" t-out="axs.get('savings')"/>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="w-100 text-center mt-2 axs-receipt-barcode" t-if="axs.get('barcode')">
+                <img t-att-src="axs.get('barcode')" alt="Receipt barcode" style="width: 80%; height: 50px;"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="axs_pos_suite.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='this.props.showRemainingButtons']/div/t[@name='o_pricelist_button']" position="before">
+            <t t-if="this.pos.config.axs_discount and this.pos.config.axs_discount_product_id" t-call="point_of_sale.controlButton"
+               icon="'percent'" btnText.translate="Order Discount" btnClasses="'axs-discount-button btn-secondary '"
+               onClick="() => this.axsClickDiscount()"/>
+            <t t-if="this.pos.config.axs_coupon and this.pos.config.axs_coupon_product_id" t-call="point_of_sale.controlButton"
+               icon="'confirmation_number'" btnText.translate="Coupon" btnClasses="'axs-coupon-button btn-secondary '"
+               onClick="() => this.axsClickCoupon()"/>
+            <t t-if="this.pos.config.axs_bag and this.pos.config.axs_bag_product_ids?.length" t-call="point_of_sale.controlButton"
+               icon="'shopping_bag'" btnText.translate="Bag" btnClasses="'axs-bag-button btn-secondary '"
+               onClick="() => this.axsClickBag()"/>
+            <t t-if="this.pos.config.axs_quotation and !this.pos.config.axs_quotation_confirm" t-call="point_of_sale.controlButton"
+               icon="'request_quote'" btnText.translate="Save as Quotation" btnClasses="'axs-quotation-button btn-secondary '"
+               disabled="this.pos.getOrder()?.isEmpty()" onClick="() => this.axsClickQuotation()"/>
+            <t t-if="this.pos.config.axs_quotation and this.pos.config.axs_quotation_confirm" t-call="point_of_sale.controlButton"
+               icon="'request_quote'" btnText.translate="Save as Sales Order" btnClasses="'axs-quotation-button btn-secondary '"
+               disabled="this.pos.getOrder()?.isEmpty()" onClick="() => this.axsClickQuotation()"/>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_suite.ProductCard" t-inherit="point_of_sale.ProductCard" t-inherit-mode="extension">
+        <xpath expr="//article" position="inside">
+            <t t-set="axsStock" t-value="this.axsPos.axsStockBadge(this.props.product)"/>
+            <span t-if="axsStock" class="axs-stock-badge badge rounded-pill position-absolute"
+                  t-att-class="'axs-stock-' + axsStock.level" t-out="axsStock.qty" title="Quantity in stock"/>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_suite.TicketScreen" t-inherit="point_of_sale.TicketScreen" t-inherit-mode="extension">
+        <xpath expr="//InvoiceButton" position="after">
+            <button t-if="this.axsCanReorder(_selectedSyncedOrder)"
+                    class="axs-reorder-button control-button btn btn-secondary btn-lg lh-lg flex-grow-1 flex-shrink-1"
+                    t-on-click="() => this.axsReorder(_selectedSyncedOrder)">
+                <i class="oi me-1" data-icon="replay"/>Reorder
+            </button>
+        </xpath>
+    </t>
+</templates>
