@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="axs_pos_suite.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='props.showRemainingButtons']/div/OrderlineNoteButton" position="after">
+            <button t-if="pos.config.axs_discount and pos.config.axs_discount_product_id" class="axs-discount-button"
+                    t-att-class="buttonClass" t-on-click="() => this.axsClickDiscount()">
+                <i class="fa fa-percent me-1"/>Order Discount
+            </button>
+            <button t-if="pos.config.axs_coupon and pos.config.axs_coupon_product_id" class="axs-coupon-button"
+                    t-att-class="buttonClass" t-on-click="() => this.axsClickCoupon()">
+                <i class="fa fa-ticket me-1"/>Coupon
+            </button>
+            <button t-if="pos.config.axs_bag and pos.config.axs_bag_product_ids?.length" class="axs-bag-button"
+                    t-att-class="buttonClass" t-on-click="() => this.axsClickBag()">
+                <i class="fa fa-shopping-bag me-1"/>Bag
+            </button>
+            <button t-if="pos.config.axs_quotation" class="axs-quotation-button"
+                    t-att-class="buttonClass" t-att-disabled="pos.get_order()?.is_empty()"
+                    t-on-click="() => this.axsClickQuotation()">
+                <i class="fa fa-file-text-o me-1"/>
+                <t t-if="pos.config.axs_quotation_confirm">Save as Sales Order</t>
+                <t t-else="">Save as Quotation</t>
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_suite.ProductScreen" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension">
+        <xpath expr="//ProductCard" position="attributes">
+            <attribute name="axsStock">pos.axsStockBadge(product) || undefined</attribute>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_suite.ProductCard" t-inherit="point_of_sale.ProductCard" t-inherit-mode="extension">
+        <xpath expr="//article" position="inside">
+            <span t-if="props.axsStock" class="axs-stock-badge badge rounded-pill position-absolute"
+                  t-att-class="'axs-stock-' + props.axsStock.level" t-esc="props.axsStock.qty"
+                  title="Quantity in stock"/>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_suite.TicketScreen" t-inherit="point_of_sale.TicketScreen" t-inherit-mode="extension">
+        <xpath expr="//InvoiceButton" position="after">
+            <button t-if="axsCanReorder(_selectedSyncedOrder)"
+                    class="axs-reorder-button control-button btn btn-light btn-lg lh-lg flex-grow-1 flex-shrink-1"
+                    t-on-click="() => this.axsReorder(_selectedSyncedOrder)">
+                <i class="fa fa-repeat me-1"/>Reorder
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_suite.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('before-footer')]" position="before">
+            <t t-set="axs" t-value="props.data.axs"/>
+            <div t-if="axs and axs.showCount" class="axs-receipt-count d-flex">
+                <span t-esc="axs.labelCount"/>
+                <span class="ms-auto" t-esc="axs.itemCountLabel"/>
+            </div>
+            <div t-if="axs and axs.coupons.length" class="axs-receipt-coupons d-flex">
+                <span t-esc="axs.labelCoupons"/>
+                <span class="ms-auto" t-esc="axs.coupons.join(', ')"/>
+            </div>
+            <div t-if="axs and axs.showSavings" class="axs-receipt-savings d-flex fw-bolder">
+                <span t-esc="axs.labelSavings"/>
+                <span class="ms-auto" t-esc="props.formatCurrency(axs.savings)"/>
+            </div>
+        </xpath>
+        <xpath expr="//div[@id='order-date']" position="after">
+            <div t-if="props.data.axs and props.data.axs.barcode" class="axs-receipt-barcode text-center mt-2">
+                <img t-att-src="props.data.axs.barcode" alt="Receipt barcode" style="max-width: 100%; height: 48px;"/>
+            </div>
+        </xpath>
+    </t>
+</templates>
