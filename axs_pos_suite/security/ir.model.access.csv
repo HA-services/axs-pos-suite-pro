@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pos_coupon_user,axs.pos.coupon user,model_axs_pos_coupon,point_of_sale.group_pos_user,1,0,0,0
+access_pos_coupon_manager,axs.pos.coupon manager,model_axs_pos_coupon,point_of_sale.group_pos_manager,1,1,1,1
+access_pos_coupon_use_user,axs.pos.coupon.use user,model_axs_pos_coupon_use,point_of_sale.group_pos_user,1,0,0,0
+access_pos_coupon_use_manager,axs.pos.coupon.use manager,model_axs_pos_coupon_use,point_of_sale.group_pos_manager,1,1,1,1
+access_pos_coupon_generate,axs.pos.coupon.generate manager,model_axs_pos_coupon_generate,point_of_sale.group_pos_manager,1,1,1,1

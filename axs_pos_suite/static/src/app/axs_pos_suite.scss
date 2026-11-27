@@ -1,0 +1,11 @@
+.pos .axs-stock-badge {
+    top: 0.35rem;
+    left: 0.35rem;
+    z-index: 2;
+    font-size: 0.8rem;
+    padding: 0.25em 0.6em;
+    color: #fff;
+    &.axs-stock-ok { background-color: #198754; }
+    &.axs-stock-low { background-color: #e8875b; }
+    &.axs-stock-out { background-color: #dc3545; }
+}
