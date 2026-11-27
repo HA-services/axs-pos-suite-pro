@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_pos_coupon" model="ir.actions.report">
+        <field name="name">Gift Coupon</field>
+        <field name="model">axs.pos.coupon</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">axs_pos_suite.report_pos_coupon</field>
+        <field name="report_file">axs_pos_suite.report_pos_coupon</field>
+        <field name="print_report_name">'Coupon %s' % object.code</field>
+        <field name="binding_model_id" ref="model_axs_pos_coupon"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_pos_coupon">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div style="border: 2px dashed #1b264f; border-radius: 12px; padding: 28px; margin: 40px auto; max-width: 640px; text-align: center; page-break-inside: avoid;">
+                            <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height: 60px; max-width: 220px;" alt="Logo"/>
+                            <div style="font-size: 14px; color: #6b7280; margin-top: 8px;" t-out="o.company_id.name"/>
+                            <div style="font-size: 26px; font-weight: bold; margin-top: 18px;">Gift Coupon</div>
+                            <div t-if="o.name" style="font-size: 16px; color: #495057;" t-out="o.name"/>
+                            <div style="font-size: 44px; font-weight: bold; color: #e8875b; margin: 14px 0;">
+                                <t t-if="o.kind == 'percent'"><t t-out="'%g' % o.value"/>% off</t>
+                                <t t-else=""><span t-out="o.value" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/> off</t>
+                            </div>
+                            <img t-att-src="o._axs_barcode_uri()" style="width: 300px; height: 60px;" alt="Barcode"/>
+                            <div style="font-size: 22px; letter-spacing: 3px; font-family: monospace; margin-top: 6px;" t-out="o.code"/>
+                            <div style="font-size: 13px; color: #6b7280; margin-top: 16px;">
+                                <span t-if="o.min_amount">Minimum order <span t-out="o.min_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>. </span>
+                                <span t-if="o.date_start">Valid from <span t-field="o.date_start"/>. </span>
+                                <span t-if="o.date_end">Expires on <span t-field="o.date_end"/>. </span>
+                                <span t-if="o.max_uses == 1">Valid for one purchase.</span>
+                                <span t-elif="o.max_uses">Valid for <t t-out="o.max_uses"/> purchases.</span>
+                            </div>
+                            <div t-if="o.partner_ids" style="font-size: 13px; color: #6b7280;">
+                                Issued to <t t-out="', '.join(o.partner_ids.mapped('name'))"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

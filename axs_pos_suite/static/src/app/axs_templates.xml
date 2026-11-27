@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="axs_pos_suite.DiscountButton" owl="1">
+        <span class="control-button axs-discount-button" t-on-click="onClick">
+            <i class="fa fa-percent"/><span> </span><span>Order Discount</span>
+        </span>
+    </t>
+    <t t-name="axs_pos_suite.CouponButton" owl="1">
+        <span class="control-button axs-coupon-button" t-on-click="onClick">
+            <i class="fa fa-ticket"/><span> </span><span>Coupon</span>
+        </span>
+    </t>
+    <t t-name="axs_pos_suite.BagButton" owl="1">
+        <span class="control-button axs-bag-button" t-on-click="onClick">
+            <i class="fa fa-shopping-bag"/><span> </span><span>Bag</span>
+        </span>
+    </t>
+    <t t-name="axs_pos_suite.QuotationButton" owl="1">
+        <span class="control-button axs-quotation-button" t-on-click="onClick">
+            <i class="fa fa-file-text-o"/><span> </span>
+            <span t-if="env.pos.config.axs_quotation_confirm">Save as Sales Order</span>
+            <span t-else="">Save as Quotation</span>
+        </span>
+    </t>
+
+    <t t-name="axs_pos_suite.ProductItem" t-inherit="point_of_sale.ProductItem" t-inherit-mode="extension" owl="1">
+        <xpath expr="//article" position="inside">
+            <t t-set="axsStock" t-value="env.pos.axsStockBadge(props.product)"/>
+            <span t-if="axsStock" class="axs-stock-badge" t-att-class="'axs-stock-' + axsStock.level"
+                  t-esc="axsStock.qty" title="Quantity in stock"/>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_suite.TicketScreen" t-inherit="point_of_sale.TicketScreen" t-inherit-mode="extension" owl="1">
+        <xpath expr="//InvoiceButton" position="after">
+            <div t-if="axsCanReorder(_selectedSyncedOrder)" class="control-button axs-reorder-button"
+                 t-on-click="() => this.axsReorder(_selectedSyncedOrder)">
+                <i class="fa fa-repeat"/><span> </span><span>Reorder</span>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_suite.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('before-footer')]" position="before">
+            <t t-set="axs" t-value="receipt.axs"/>
+            <div t-if="axs and axs.showCount" class="axs-receipt-count">
+                <t t-esc="axs.labelCount"/>
+                <span class="pos-receipt-right-align" t-esc="axs.itemCountLabel"/>
+            </div>
+            <div t-if="axs and axs.coupons.length" class="axs-receipt-coupons">
+                <t t-esc="axs.labelCoupons"/>
+                <span class="pos-receipt-right-align" t-esc="axs.coupons.join(', ')"/>
+            </div>
+            <div t-if="axs and axs.showSavings" class="axs-receipt-savings" style="font-weight: bold;">
+                <t t-esc="axs.labelSavings"/>
+                <span class="pos-receipt-right-align" t-esc="env.pos.format_currency(axs.savings)"/>
+            </div>
+        </xpath>
+        <xpath expr="//t[@t-esc='receipt.name']/../.." position="after">
+            <div t-if="receipt.axs and receipt.axs.barcode" class="axs-receipt-barcode pos-receipt-center-align">
+                <img t-att-src="receipt.axs.barcode" alt="Receipt barcode" style="max-width: 100%; height: 48px;"/>
+            </div>
+        </xpath>
+    </t>
+</templates>

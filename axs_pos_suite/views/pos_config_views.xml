@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_config_suite_list" model="ir.ui.view">
+        <field name="name">pos.config.axs.suite.list</field>
+        <field name="model">pos.config</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <tree string="POS Suite Settings" create="false" delete="false">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="axs_reorder" widget="boolean_toggle" readonly="1"/>
+                <field name="axs_bag" widget="boolean_toggle" readonly="1"/>
+                <field name="axs_discount" widget="boolean_toggle" readonly="1"/>
+                <field name="axs_coupon" widget="boolean_toggle" readonly="1"/>
+                <field name="axs_quotation" widget="boolean_toggle" readonly="1"/>
+                <field name="axs_stock" widget="boolean_toggle" readonly="1"/>
+                <field name="axs_invoice_default" widget="boolean_toggle" readonly="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pos_config_suite_form" model="ir.ui.view">
+        <field name="name">pos.config.axs.suite.form</field>
+        <field name="model">pos.config</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="POS Suite Settings" create="false" delete="false" class="o_axs_pos_suite_form">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Point of Sale"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-info" role="status" attrs="{'invisible': [('current_session_id', '=', False)]}">
+                        A session of this point of sale is open. Changes apply when the point of sale is reloaded.
+                    </div>
+                    <field name="current_session_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <group>
+                        <group string="Orders and Returns">
+                            <field name="axs_reorder"/>
+                            <field name="axs_return_scan"/>
+                            <field name="axs_return_invoice"/>
+                            <field name="axs_invoice_default"/>
+                        </group>
+                        <group string="Receipt">
+                            <field name="axs_receipt_count"/>
+                            <field name="axs_receipt_savings"/>
+                        </group>
+                        <group string="Discounts">
+                            <field name="axs_discount"/>
+                            <field name="axs_discount_product_id" attrs="{'invisible': [('axs_discount', '=', False)], 'required': [('axs_discount', '!=', False)]}"/>
+                            <field name="axs_discount_max_percent" attrs="{'invisible': [('axs_discount', '=', False)]}"/>
+                            <field name="axs_discount_max_amount" attrs="{'invisible': [('axs_discount', '=', False)]}"/>
+                        </group>
+                        <group string="Gift Coupons">
+                            <field name="axs_coupon"/>
+                            <field name="axs_coupon_product_id" attrs="{'invisible': [('axs_coupon', '=', False)], 'required': [('axs_coupon', '!=', False)]}"/>
+                        </group>
+                        <group string="Bag Charges">
+                            <field name="axs_bag"/>
+                            <field name="axs_bag_product_ids" widget="many2many_tags" attrs="{'invisible': [('axs_bag', '=', False)], 'required': [('axs_bag', '!=', False)]}"/>
+                        </group>
+                        <group string="Quotations">
+                            <field name="axs_quotation"/>
+                            <field name="axs_quotation_confirm" attrs="{'invisible': [('axs_quotation', '=', False)]}"/>
+                        </group>
+                        <group string="Stock" colspan="2">
+                            <field name="axs_stock"/>
+                            <field name="axs_stock_source" attrs="{'invisible': [('axs_stock', '=', False)]}"/>
+                            <field name="axs_stock_warehouse_id" attrs="{'invisible': ['|', ('axs_stock', '=', False), ('axs_stock_source', '!=', 'warehouse')], 'required': ['&amp;', ('axs_stock', '!=', False), ('axs_stock_source', '=', 'warehouse')]}"/>
+                            <field name="axs_stock_location_id" attrs="{'invisible': ['|', ('axs_stock', '=', False), ('axs_stock_source', '!=', 'location')], 'required': ['&amp;', ('axs_stock', '!=', False), ('axs_stock_source', '=', 'location')]}"/>
+                            <field name="axs_stock_type" attrs="{'invisible': [('axs_stock', '=', False)]}"/>
+                            <field name="axs_stock_low" attrs="{'invisible': [('axs_stock', '=', False)]}"/>
+                            <field name="axs_stock_deny" attrs="{'invisible': [('axs_stock', '=', False)]}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pos_config_suite" model="ir.actions.act_window">
+        <field name="name">POS Suite Settings</field>
+        <field name="res_model">pos.config</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_pos_config_suite_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_pos_config_suite_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a point of sale first</p>
+            <p>POS Suite settings are set for each point of sale.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_pos_suite_settings" name="POS Suite Settings" parent="point_of_sale.menu_point_config_product"
+              action="action_pos_config_suite" sequence="3" groups="point_of_sale.group_pos_manager"/>
+</odoo>
