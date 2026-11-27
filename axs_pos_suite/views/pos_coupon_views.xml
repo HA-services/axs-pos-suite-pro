@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_coupon_list" model="ir.ui.view">
+        <field name="name">axs.pos.coupon.list</field>
+        <field name="model">axs.pos.coupon</field>
+        <field name="arch" type="xml">
+            <list string="Gift Coupons" decoration-muted="state in ('used', 'expired', 'archived')">
+                <field name="code"/>
+                <field name="name" optional="show"/>
+                <field name="kind"/>
+                <field name="value"/>
+                <field name="min_amount" optional="hide"/>
+                <field name="date_end" optional="show"/>
+                <field name="partner_ids" widget="many2many_tags" optional="show"/>
+                <field name="use_count" string="Used"/>
+                <field name="max_uses" string="Allowed"/>
+                <field name="amount_used" sum="Total" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'valid'"
+                       decoration-warning="state == 'used'" decoration-danger="state == 'expired'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pos_coupon_form" model="ir.ui.view">
+        <field name="name">axs.pos.coupon.form</field>
+        <field name="model">axs.pos.coupon</field>
+        <field name="arch" type="xml">
+            <form string="Gift Coupon">
+                <header>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="valid,used,expired"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="code"/>
+                        <h1><field name="code" placeholder="e.g. GC-7K2M9QXA"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="e.g. Spring promotion"/>
+                            <field name="kind" widget="radio" options="{'horizontal': true}"/>
+                            <field name="value"/>
+                            <field name="min_amount"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="max_uses"/>
+                            <field name="use_count"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Restrictions" name="restrictions">
+                            <group>
+                                <field name="partner_ids" widget="many2many_tags" placeholder="Any customer"/>
+                                <field name="config_ids" widget="many2many_tags" placeholder="All points of sale"/>
+                            </group>
+                        </page>
+                        <page string="Uses" name="uses">
+                            <field name="use_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="order_id"/>
+                                    <field name="partner_id"/>
+                                    <field name="config_id"/>
+                                    <field name="amount" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Internal notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_coupon_search" model="ir.ui.view">
+        <field name="name">axs.pos.coupon.search</field>
+        <field name="model">axs.pos.coupon</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_ids"/>
+                <filter name="valid" string="Valid" domain="[('state', '=', 'valid')]"/>
+                <filter name="used" string="Used Up" domain="[('state', '=', 'used')]"/>
+                <filter name="expired" string="Expired" domain="[('state', '=', 'expired')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_kind" string="Type" context="{'group_by': 'kind'}"/>
+                    <filter name="group_name" string="Description" context="{'group_by': 'name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_coupon" model="ir.actions.act_window">
+        <field name="name">Gift Coupons</field>
+        <field name="res_model">axs.pos.coupon</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_valid': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first gift coupon</p>
+            <p>Coupons give a fixed amount or a percentage off an order at the point of sale. Print them, hand
+                them out, and the cashier types or scans the code.</p>
+        </field>
+    </record>
+
+    <record id="view_pos_coupon_use_list" model="ir.ui.view">
+        <field name="name">axs.pos.coupon.use.list</field>
+        <field name="model">axs.pos.coupon.use</field>
+        <field name="arch" type="xml">
+            <list string="Coupon Uses" create="false" edit="false">
+                <field name="date"/>
+                <field name="coupon_id"/>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="config_id"/>
+                <field name="amount" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pos_coupon_use_search" model="ir.ui.view">
+        <field name="name">axs.pos.coupon.use.search</field>
+        <field name="model">axs.pos.coupon.use</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="coupon_id"/>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <group>
+                    <filter name="group_coupon" string="Coupon" context="{'group_by': 'coupon_id'}"/>
+                    <filter name="group_config" string="Point of Sale" context="{'group_by': 'config_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_coupon_use" model="ir.actions.act_window">
+        <field name="name">Coupon History</field>
+        <field name="res_model">axs.pos.coupon.use</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No coupon used yet</p>
+        </field>
+    </record>
+
+    <record id="view_pos_coupon_generate_form" model="ir.ui.view">
+        <field name="name">axs.pos.coupon.generate.form</field>
+        <field name="model">axs.pos.coupon.generate</field>
+        <field name="arch" type="xml">
+            <form string="Generate Coupons">
+                <group>
+                    <group>
+                        <field name="count" invisible="partner_ids"/>
+                        <field name="prefix"/>
+                        <field name="name" placeholder="e.g. Spring promotion"/>
+                        <field name="kind" widget="radio" options="{'horizontal': true}"/>
+                        <field name="value"/>
+                        <field name="min_amount"/>
+                    </group>
+                    <group>
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                        <field name="max_uses"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="partner_ids" widget="many2many_tags"/>
+                    <field name="config_ids" widget="many2many_tags" placeholder="All points of sale"/>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pos_coupon_generate" model="ir.actions.act_window">
+        <field name="name">Generate Coupons</field>
+        <field name="res_model">axs.pos.coupon.generate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_pos_order_form_coupons" model="ir.ui.view">
+        <field name="name">pos.order.form.axs.coupons</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Coupons" name="axs_coupons" invisible="not axs_coupon_use_ids">
+                    <field name="axs_coupon_use_ids" readonly="1">
+                        <list>
+                            <field name="coupon_id"/>
+                            <field name="amount"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_pos_coupon_root" name="Gift Coupons" parent="point_of_sale.menu_point_root" sequence="25"
+              groups="point_of_sale.group_pos_manager"/>
+    <menuitem id="menu_pos_coupon" name="Coupons" parent="menu_pos_coupon_root" action="action_pos_coupon" sequence="1"/>
+    <menuitem id="menu_pos_coupon_generate" name="Generate Coupons" parent="menu_pos_coupon_root"
+              action="action_pos_coupon_generate" sequence="2"/>
+    <menuitem id="menu_pos_coupon_use" name="Coupon History" parent="menu_pos_coupon_root"
+              action="action_pos_coupon_use" sequence="3"/>
+</odoo>
